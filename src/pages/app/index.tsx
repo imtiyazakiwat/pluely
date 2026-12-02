@@ -5,9 +5,12 @@ import {
   AudioVisualizer,
   StatusIndicator,
 } from "./components";
-import { useApp } from "@/hooks";
+import { MobileSharePanel } from "./components";
+import { useApp, useMobileShare } from "@/hooks";
 import { useApp as useAppContext } from "@/contexts";
-import { ClockIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, ClockIcon } from "lucide-react";
+import { useState } from "react";
+import { setMobilePanelOpen } from "@/lib/mobile-share";
 import { invoke } from "@tauri-apps/api/core";
 import { ErrorBoundary } from "react-error-boundary";
 import { ErrorLayout } from "@/layouts";
@@ -17,6 +20,15 @@ const App = () => {
   const { isHidden, systemAudio } = useApp();
   const { customizable } = useAppContext();
   const platform = getPlatform();
+  // The session lives here so closing the panel doesn't disconnect the phone.
+  const mobileShare = useMobileShare();
+  const [mobilePanelOpen, setMobilePanelOpenState] = useState(false);
+
+  const toggleMobilePanel = async () => {
+    const next = !mobilePanelOpen;
+    await setMobilePanelOpen(next);
+    setMobilePanelOpenState(next);
+  };
 
   const openDashboard = async () => {
     try {
@@ -37,11 +49,15 @@ const App = () => {
       }}
     >
       <div
-        className={`w-screen h-screen flex overflow-hidden justify-center items-start ${
+        className={`w-screen h-screen flex overflow-hidden justify-center items-start gap-2 ${
           isHidden ? "hidden pointer-events-none" : ""
         }`}
       >
-        <Card className="w-full flex flex-row items-center gap-2 p-2">
+        <Card
+          className={`${
+            mobilePanelOpen ? "w-[600px] shrink-0" : "w-full"
+          } flex flex-row items-center gap-2 p-2`}
+        >
           <SystemAudio {...systemAudio} />
           {systemAudio?.capturing ? (
             <div className="flex flex-row items-center gap-2 justify-between w-full">
@@ -79,8 +95,28 @@ const App = () => {
           </div>
 
           <Updater />
+          <Button
+            size={"icon"}
+            variant={mobileShare.status === "live" ? "default" : "ghost"}
+            className="cursor-pointer"
+            title={
+              mobilePanelOpen ? "Hide shared screen" : "Show shared screen"
+            }
+            onClick={toggleMobilePanel}
+          >
+            {mobilePanelOpen ? (
+              <ChevronLeftIcon className="h-4 w-4" />
+            ) : (
+              <ChevronRightIcon className="h-4 w-4" />
+            )}
+          </Button>
           <DragButton />
         </Card>
+        {mobilePanelOpen ? (
+          <div className="h-full min-w-0 flex-1">
+            <MobileSharePanel share={mobileShare} />
+          </div>
+        ) : null}
         {customizable.cursor.type === "invisible" && platform !== "linux" ? (
           <CustomCursor />
         ) : null}

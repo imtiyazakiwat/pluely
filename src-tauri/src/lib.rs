@@ -4,6 +4,7 @@ mod api;
 mod capture;
 mod db;
 mod local_stt;
+mod mobile_share;
 mod shortcuts;
 mod window;
 use std::sync::{Arc, Mutex};
@@ -121,6 +122,12 @@ pub fn run() {
             local_stt::local_stt_download,
             local_stt::local_stt_delete,
             local_stt::local_stt_transcribe,
+            mobile_share::mobile_share_get_config,
+            mobile_share::mobile_share_save_config,
+            mobile_share::mobile_share_clear_config,
+            mobile_share::mobile_share_test_connection,
+            mobile_share::mobile_share_start_session,
+            mobile_share::mobile_share_end_session,
         ])
         .setup(|app| {
             // Setup main window positioning
