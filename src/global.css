@@ -207,3 +207,14 @@ body {
   word-wrap: break-word !important;
   white-space: pre-wrap !important;
 }
+
+/* Shared screen panel open: full-width popovers (w-screen) span only the
+   600px bar column instead of the whole widened window, so they never cover
+   the panel. Positioning is kept inside the column by the popover's
+   collision boundary (src/components/ui/popover.tsx). */
+html[data-shared-panel="open"] [data-slot="popover-content"] {
+  max-width: 600px;
+}
+html[data-shared-panel="open"] [data-slot="popover-content"].w-screen {
+  width: 600px;
+}
