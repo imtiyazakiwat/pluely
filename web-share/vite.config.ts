@@ -11,6 +11,8 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
   },
-  server: { port: 4173, strictPort: true },
-  preview: { port: 4173, strictPort: true },
+  // trycloudflare.com: lets a Cloudflare quick tunnel serve the page over HTTPS
+  // for testing from another device (see README).
+  server: { port: 4173, strictPort: true, allowedHosts: [".trycloudflare.com"] },
+  preview: { port: 4173, strictPort: true, allowedHosts: [".trycloudflare.com"] },
 });
