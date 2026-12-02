@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useCallback, useEffect } from "react";
+import { getWindowSize } from "@/lib/mobile-share/window-size";
 
 // Helper function to check if any popover is open in the DOM
 const isAnyPopoverOpen = (): boolean => {
@@ -19,11 +20,13 @@ export const useWindowResize = () => {
         return;
       }
 
-      const newHeight = expanded ? 600 : 54;
+      // Accounts for the mobile screen panel when it is open.
+      const { width, height } = getWindowSize(expanded);
 
       await invoke("set_window_height", {
         window,
-        height: newHeight,
+        height,
+        width,
       });
     } catch (error) {
       console.error("Failed to resize window:", error);
