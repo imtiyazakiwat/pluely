@@ -5,12 +5,16 @@ import {
   AudioVisualizer,
   StatusIndicator,
 } from "./components";
-import { MobileSharePanel } from "./components";
+import { MobileSharePanel, ResizableFrame } from "./components";
 import { useApp, useMobileShare } from "@/hooks";
 import { useApp as useAppContext } from "@/contexts";
 import { ChevronLeftIcon, ChevronRightIcon, ClockIcon } from "lucide-react";
 import { useState } from "react";
-import { setMobilePanelOpen } from "@/lib/mobile-share";
+import {
+  BAR_WIDTH,
+  POPOVER_BOUNDARY_ID,
+  setMobilePanelOpen,
+} from "@/lib/mobile-share";
 import { invoke } from "@tauri-apps/api/core";
 import { ErrorBoundary } from "react-error-boundary";
 import { ErrorLayout } from "@/layouts";
@@ -49,14 +53,17 @@ const App = () => {
       }}
     >
       <div
-        className={`w-screen h-screen flex overflow-hidden justify-center items-start gap-2 ${
+        className={`w-screen h-screen flex overflow-hidden ${
+          mobilePanelOpen ? "justify-start" : "justify-center"
+        } items-start gap-2 ${
           isHidden ? "hidden pointer-events-none" : ""
         }`}
       >
         <Card
           className={`${
-            mobilePanelOpen ? "w-[600px] shrink-0" : "w-full"
+            mobilePanelOpen ? "shrink-0" : "w-full"
           } flex flex-row items-center gap-2 p-2`}
+          style={mobilePanelOpen ? { width: BAR_WIDTH } : undefined}
         >
           <SystemAudio {...systemAudio} />
           {systemAudio?.capturing ? (
@@ -113,9 +120,18 @@ const App = () => {
           <DragButton />
         </Card>
         {mobilePanelOpen ? (
-          <div className="h-full min-w-0 flex-1">
-            <MobileSharePanel share={mobileShare} />
-          </div>
+          <>
+            {/* Popovers stay inside this column so they never cover the panel. */}
+            <div
+              id={POPOVER_BOUNDARY_ID}
+              aria-hidden
+              className="pointer-events-none fixed left-0 top-0 h-screen"
+              style={{ width: BAR_WIDTH }}
+            />
+            <ResizableFrame>
+              <MobileSharePanel share={mobileShare} />
+            </ResizableFrame>
+          </>
         ) : null}
         {customizable.cursor.type === "invisible" && platform !== "linux" ? (
           <CustomCursor />
