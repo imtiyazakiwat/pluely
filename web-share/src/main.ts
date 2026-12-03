@@ -143,7 +143,14 @@ const share = async (link: JoinLink) => {
   let stream: MediaStream;
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: { ideal: 15, max: 30 }, displaySurface: "monitor" },
+      // Cap at 1080p: full Retina/4K frames are slow to encode and to send
+      // while the connection is still ramping up.
+      video: {
+        frameRate: { ideal: 15, max: 30 },
+        width: { max: 1920 },
+        height: { max: 1080 },
+        displaySurface: "monitor",
+      },
       audio: false,
     });
   } catch (e) {

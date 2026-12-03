@@ -80,7 +80,7 @@ class MainActivity : AppCompatActivity() {
             toast(getString(R.string.invalid_link))
             return
         }
-        if (!ShareSession.offer(link)) toast(getString(R.string.already_sharing))
+        if (!ShareSession.offer(this, link)) toast(getString(R.string.already_sharing))
     }
 
     private fun onShareClicked() {
