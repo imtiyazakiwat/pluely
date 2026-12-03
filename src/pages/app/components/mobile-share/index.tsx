@@ -29,34 +29,47 @@ const openSettings = () => {
 /** Plays the shared screen and widens the panel for landscape (computer) screens. */
 const SharedVideo = ({ track }: { track: RemoteVideoTrack }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasPicture, setHasPicture] = useState(false);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
+    setHasPicture(false);
     track.attach(el);
     const onResize = () => {
       if (!el.videoWidth || !el.videoHeight) return;
+      setHasPicture(true);
       void setMobilePanelLayout(
         el.videoWidth > el.videoHeight ? "landscape" : "portrait"
       );
     };
     el.addEventListener("resize", onResize);
     el.addEventListener("loadedmetadata", onResize);
+    el.addEventListener("playing", onResize);
     return () => {
       el.removeEventListener("resize", onResize);
       el.removeEventListener("loadedmetadata", onResize);
+      el.removeEventListener("playing", onResize);
       track.detach(el);
     };
   }, [track]);
 
   return (
-    <video
-      ref={videoRef}
-      autoPlay
-      playsInline
-      muted
-      className="h-full w-full rounded-lg bg-black object-contain"
-    />
+    <div className="relative h-full w-full">
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        className="h-full w-full rounded-lg bg-black object-contain"
+      />
+      {hasPicture ? null : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/80">
+          <LoaderCircleIcon className="h-6 w-6 animate-spin" />
+          <span className="text-xs">Starting video…</span>
+        </div>
+      )}
+    </div>
   );
 };
 
